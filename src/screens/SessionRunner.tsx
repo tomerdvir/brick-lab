@@ -91,7 +91,11 @@ export default function SessionRunner({ mode, progress, onProgress, onExit, onFi
         </div>
         <SpeakerButton text={activity.instructionHe} />
       </header>
-      <p className="session-instruction he-word">{activity.instructionHe}</p>
+      <SpeakerButton
+        text={activity.instructionHe}
+        className="session-instruction"
+        label={activity.instructionHe}
+      />
       <FitStage>
         <Component key={`${index}:${question.key}`} question={question} onResult={handleResult} />
       </FitStage>

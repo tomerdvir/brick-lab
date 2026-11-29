@@ -121,7 +121,7 @@ export default function ParentCorner({ progress, onProgress, onHome, onReview }:
         <div className="parent-row">
           <button
             className="big-btn parent-small"
-            onClick={() => speak('שָׁלוֹם, אֲנִי מַקְרִיאָה בְּעִבְרִית', { force: true })}
+            onClick={() => speak('שלום שלום, זה בדיקת קול', { force: true })}
           >
             🔊 בדיקה
           </button>

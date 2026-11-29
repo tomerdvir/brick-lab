@@ -4,6 +4,7 @@ const TTS_NOISE = /[?!]+/g
 
 let config = { enabled: true, keepNikud: false }
 let unlocked = false
+let resumeKick: ReturnType<typeof setInterval> | null = null
 
 export function stripNikud(text: string): string {
   return text.replace(NIKUD, '')
@@ -58,20 +59,43 @@ export function warmSpeech(): void {
   synth.onvoiceschanged = refresh
 }
 
-/**
- * Chrome often ignores the first speak() until the synth has been "touched"
- * inside a user gesture. Call once from a pointer/click handler.
- */
+/** Touch the synth inside a user gesture so later speaks are allowed. */
 export function unlockSpeech(): void {
   if (!isSpeechAvailable() || unlocked) return
   unlocked = true
   warmSpeech()
-  // Touching resume inside a user gesture clears Chrome's "paused while idle" trap.
   try {
     window.speechSynthesis.resume()
   } catch {
     // ignore
   }
+}
+
+function stopResumeKick(): void {
+  if (resumeKick !== null) {
+    clearInterval(resumeKick)
+    resumeKick = null
+  }
+}
+
+function startResumeKick(): void {
+  stopResumeKick()
+  // Chrome silently pauses utterances; a periodic resume keeps audio flowing.
+  resumeKick = setInterval(() => {
+    const synth = window.speechSynthesis
+    if (!synth.speaking) {
+      stopResumeKick()
+      return
+    }
+    synth.resume()
+  }, 250)
+}
+
+/** Chrome needs a beat after cancel(); Safari/iOS must speak in the same turn as the tap. */
+function needsCancelGap(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const ua = navigator.userAgent
+  return /Chrome|Chromium|Edg/.test(ua) && !/Mobile/.test(ua)
 }
 
 type SpeakHandlers = {
@@ -91,52 +115,49 @@ export function speak(
   if (!spoken) return
 
   const synth = window.speechSynthesis
+  stopResumeKick()
   if (synth.paused) synth.resume()
-  if (synth.speaking || synth.pending) synth.cancel()
 
-  const play = (useVoice: boolean) => {
-    const utterance = new SpeechSynthesisUtterance(spoken)
-    utterance.lang = 'he-IL'
-    utterance.rate = 0.9
-    utterance.volume = 1
-    if (useVoice) {
-      const voice = pickHebrewVoice()
-      if (voice) {
-        utterance.voice = voice
-        utterance.lang = voice.lang.replace('_', '-') || 'he-IL'
-      }
+  const utterance = new SpeechSynthesisUtterance(spoken)
+  utterance.lang = 'he-IL'
+  utterance.rate = 0.9
+  utterance.volume = 1
+  const voice = pickHebrewVoice()
+  if (voice) {
+    utterance.voice = voice
+    utterance.lang = voice.lang.replace('_', '-') || 'he-IL'
+  }
+
+  utterance.onstart = () => {
+    startResumeKick()
+    options.onStart?.()
+  }
+  utterance.onend = () => {
+    stopResumeKick()
+    options.onEnd?.()
+  }
+  utterance.onerror = (event) => {
+    stopResumeKick()
+    const error = event.error || 'error'
+    if (error === 'interrupted' || error === 'canceled') {
+      options.onEnd?.()
+      return
     }
-    utterance.onstart = () => options.onStart?.()
-    utterance.onend = () => options.onEnd?.()
-    utterance.onerror = (event) => {
-      const error = event.error || 'error'
-      if (error === 'interrupted' || error === 'canceled') {
-        options.onEnd?.()
-        return
-      }
-      // Chrome sometimes rejects an explicit macOS voice — retry with lang only.
-      if (useVoice) {
-        play(false)
-        return
-      }
-      options.onError?.(error)
-    }
+    options.onError?.(error)
+  }
+
+  const run = () => {
     synth.speak(utterance)
-    // Chrome can accept speak() while internally paused; always nudge.
     synth.resume()
   }
 
-  // Voices may still be empty on the first tap; speak now (lang=he-IL) and
-  // again once the list arrives so Carmit can attach.
-  if (voices().length === 0) {
-    const once = () => {
-      synth.removeEventListener?.('voiceschanged', once)
-      if (synth.speaking || synth.pending) synth.cancel()
-      play(true)
-    }
-    synth.addEventListener?.('voiceschanged', once)
+  if (synth.speaking || synth.pending) {
+    synth.cancel()
+    if (needsCancelGap()) window.setTimeout(run, 60)
+    else run()
+  } else {
+    run()
   }
-  play(true)
 }
 
 if (typeof window !== 'undefined') {
