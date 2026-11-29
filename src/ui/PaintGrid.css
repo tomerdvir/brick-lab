@@ -1,0 +1,90 @@
+.paint-grid {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #d8ceb4;
+}
+
+.paint-cell {
+  position: relative;
+  border-radius: 4px;
+  background: var(--c);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.paint-cell::after {
+  content: '';
+  width: 52%;
+  height: 52%;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow:
+    inset -2px -2px 0 rgba(0, 0, 0, 0.18),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.35);
+}
+
+.paint-cell.empty::after {
+  box-shadow:
+    inset -1px -1px 0 rgba(0, 0, 0, 0.08),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.paint-cell.locked.empty {
+  filter: brightness(0.88);
+}
+
+.mirror-line {
+  position: absolute;
+  pointer-events: none;
+  border: 0 dashed var(--ink);
+}
+
+.mirror-vertical {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left-width: 4px;
+  transform: translateX(-2px);
+}
+
+.mirror-horizontal {
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top-width: 4px;
+  transform: translateY(-2px);
+}
+
+.palette {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.palette-swatch {
+  width: clamp(54px, 14vw, 72px);
+  height: clamp(54px, 14vw, 72px);
+  border-radius: 16px;
+  background: var(--c, var(--card));
+  box-shadow:
+    0 4px 0 rgba(0, 0, 0, 0.2),
+    inset 0 0 0 3px rgba(0, 0, 0, 0.1);
+  font-size: 30px;
+}
+
+.palette-swatch.selected {
+  outline: 5px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.palette-eraser {
+  background: var(--card);
+}

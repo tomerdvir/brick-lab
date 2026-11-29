@@ -1,0 +1,47 @@
+.copy-layout {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.copy-target {
+  width: clamp(130px, 40vw, 240px);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.copy-target .paint-grid {
+  width: 100%;
+  gap: 2px;
+  padding: 4px;
+}
+
+.copy-work {
+  width: min(84vw, 52dvh, 440px);
+}
+
+.mirror-work {
+  width: min(88vw, 56dvh, 520px);
+}
+
+.peek-btn {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  border: 3px dashed var(--muted);
+  font-size: 48px;
+}
+
+.paint-grid.correct {
+  outline: 6px solid var(--good);
+  animation: pop 300ms ease-out;
+}
+
+.cubes {
+  width: min(80vw, 36dvh, 380px);
+  max-height: 40dvh;
+}
