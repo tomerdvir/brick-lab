@@ -2,14 +2,17 @@ import { describe, expect, it } from 'vitest'
 import type { Area } from './areas'
 import {
   defaultProgress,
+  EMPTY,
   getLevel,
   loadProgress,
   recordResult,
   rememberKey,
   RECENT_LIMIT,
+  resetProgress,
   saveProgress,
   setLevel,
   STORAGE_KEY,
+  tapBaseplate,
 } from './progress'
 import { createRng } from './rng'
 import { buildSessionPlan, generateFresh, SESSION_LENGTH } from './session'
@@ -75,6 +78,29 @@ describe('progress', () => {
   it('clamps parent-set levels', () => {
     expect(getLevel(setLevel(defaultProgress(), 'x', 9, 4), 'x')).toBe(4)
     expect(getLevel(setLevel(defaultProgress(), 'x', 0, 4), 'x')).toBe(1)
+  })
+
+  it('baseplate: placing costs a brick, removing refunds it, recolouring is free', () => {
+    let s = { ...defaultProgress(), bricks: 1 }
+    s = tapBaseplate(s, 5, 2)!
+    expect(s.baseplate[5]).toBe(2)
+    expect(s.bricks).toBe(0)
+    expect(tapBaseplate(s, 6, 2)).toBeNull()
+    s = tapBaseplate(s, 5, 3)!
+    expect(s.baseplate[5]).toBe(3)
+    expect(s.bricks).toBe(0)
+    s = tapBaseplate(s, 5, 3)!
+    expect(s.baseplate[5]).toBe(EMPTY)
+    expect(s.bricks).toBe(1)
+    expect(tapBaseplate(s, 5, EMPTY)).toBeNull()
+    s = tapBaseplate(tapBaseplate(s, 7, 0)!, 7, EMPTY)!
+    expect(s.baseplate[7]).toBe(EMPTY)
+    expect(s.bricks).toBe(1)
+  })
+
+  it('reset keeps settings only', () => {
+    const s = { ...recordResult(defaultProgress(), 'x', 3, true).state, settings: { sound: false, speakNikud: true } }
+    expect(resetProgress(s)).toEqual({ ...defaultProgress(), settings: { sound: false, speakNikud: true } })
   })
 
   it('round-trips through storage and survives garbage', () => {

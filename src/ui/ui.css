@@ -117,6 +117,39 @@
   font-weight: 800;
 }
 
+.hold-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 22px;
+  opacity: 0.35;
+  background: conic-gradient(var(--ink) 0deg, transparent 0deg);
+}
+
+.hold-btn.holding {
+  opacity: 0.8;
+  animation: hold-fill var(--hold-ms) linear forwards;
+}
+
+@property --hold-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes hold-fill {
+  from {
+    --hold-angle: 0deg;
+  }
+  to {
+    --hold-angle: 360deg;
+  }
+}
+
+.hold-btn.holding {
+  background: conic-gradient(rgba(43, 42, 51, 0.35) var(--hold-angle), transparent var(--hold-angle));
+}
+
 .feedback-layer {
   position: fixed;
   inset: 0;

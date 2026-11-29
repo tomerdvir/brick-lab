@@ -2,6 +2,7 @@ import { ACTIVITIES } from '../activities'
 import { AREAS, type Area } from '../engine/areas'
 import { speak } from '../engine/speech'
 import BrickIcon from '../ui/BrickIcon'
+import HoldButton from '../ui/HoldButton'
 import './Home.css'
 
 const TEST_WORDS = ['דָּג', 'כֶּלֶב', 'תַּרְנְגוֹל']
@@ -9,16 +10,22 @@ const TEST_WORDS = ['דָּג', 'כֶּלֶב', 'תַּרְנְגוֹל']
 interface Props {
   bricks: number
   onStart: (mode: Area | 'mix') => void
+  onBuild: () => void
+  onParent: () => void
 }
 
-export default function Home({ bricks, onStart }: Props) {
+export default function Home({ bricks, onStart, onBuild, onParent }: Props) {
   return (
     <div className="screen home">
       <div className="home-bar">
-        <div className="brick-count">
+        <button className="brick-count" onClick={onBuild} aria-label="build">
           <BrickIcon size={36} />
           <span className="ltr">{bricks}</span>
-        </div>
+          <span>🔨</span>
+        </button>
+        <HoldButton onHold={onParent} label="parents">
+          ⚙️
+        </HoldButton>
       </div>
 
       <button className="mix-btn" onClick={() => onStart('mix')} aria-label="mix">

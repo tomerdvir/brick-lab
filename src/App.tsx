@@ -3,8 +3,10 @@ import { findActivity } from './activities'
 import { loadProgress, saveProgress, type ProgressState } from './engine/progress'
 import type { SessionMode } from './engine/session'
 import { configureSpeech } from './engine/speech'
+import Baseplate from './screens/Baseplate'
 import ContentReview from './screens/ContentReview'
 import Home from './screens/Home'
+import ParentCorner from './screens/ParentCorner'
 import SessionRunner from './screens/SessionRunner'
 import Summary from './screens/Summary'
 
@@ -12,6 +14,8 @@ type Screen =
   | { name: 'home' }
   | { name: 'session'; mode: SessionMode; run: number }
   | { name: 'summary'; mode: SessionMode; earned: number }
+  | { name: 'baseplate' }
+  | { name: 'parent' }
   | { name: 'review' }
 
 function devPreview() {
@@ -41,6 +45,7 @@ export default function App() {
 
   const goHome = useCallback(() => setScreen({ name: 'home' }), [])
   const start = (mode: SessionMode) => setScreen({ name: 'session', mode, run: Date.now() })
+  const build = () => setScreen({ name: 'baseplate' })
 
   switch (screen.name) {
     case 'session':
@@ -56,7 +61,20 @@ export default function App() {
         />
       )
     case 'summary':
-      return <Summary bricksEarned={screen.earned} onHome={goHome} onAgain={() => start(screen.mode)} />
+      return (
+        <Summary bricksEarned={screen.earned} onHome={goHome} onAgain={() => start(screen.mode)} onBuild={build} />
+      )
+    case 'baseplate':
+      return <Baseplate progress={progress} onProgress={updateProgress} onHome={goHome} />
+    case 'parent':
+      return (
+        <ParentCorner
+          progress={progress}
+          onProgress={updateProgress}
+          onHome={goHome}
+          onReview={() => setScreen({ name: 'review' })}
+        />
+      )
     case 'review':
       return (
         <ContentReview
@@ -67,6 +85,13 @@ export default function App() {
         />
       )
     default:
-      return <Home bricks={progress.bricks} onStart={start} />
+      return (
+        <Home
+          bricks={progress.bricks}
+          onStart={start}
+          onBuild={build}
+          onParent={() => setScreen({ name: 'parent' })}
+        />
+      )
   }
 }

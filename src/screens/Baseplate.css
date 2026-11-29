@@ -1,0 +1,32 @@
+.baseplate-screen {
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.baseplate-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+}
+
+.baseplate-bar .brick-count.none {
+  color: var(--muted);
+}
+
+.paint-grid.baseplate {
+  width: min(96vw, calc((100dvh - 260px) * 0.75), 640px);
+  gap: 2px;
+  padding: 5px;
+  background: #3f8f3e;
+  flex: none;
+}
+
+.baseplate .paint-cell {
+  border-radius: 2px;
+}
+
+.baseplate-screen .palette {
+  max-width: 560px;
+}

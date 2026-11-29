@@ -1,0 +1,92 @@
+.parent {
+  align-items: stretch;
+  font-size: 18px;
+}
+
+.parent-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.parent-bar h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.parent-section {
+  width: min(100%, 640px);
+  margin: 0 auto;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+}
+
+.parent-section h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.parent-area h3 {
+  margin: 12px 0 4px;
+  font-size: 18px;
+}
+
+.parent-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.parent-name {
+  flex: 1;
+}
+
+.parent-step {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.parent-step:disabled {
+  opacity: 0.3;
+}
+
+.parent-level {
+  min-width: 56px;
+  text-align: center;
+  direction: ltr;
+  font-weight: 700;
+}
+
+.parent-note {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+.parent-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+}
+
+.parent-toggle input {
+  width: 26px;
+  height: 26px;
+}
+
+.big-btn.parent-small {
+  font-size: 18px;
+  min-height: 52px;
+  background: var(--bg);
+}
+
+.big-btn.parent-danger {
+  color: #b3261e;
+}

@@ -118,6 +118,19 @@ button {
   box-shadow: 0 1px 0 var(--line);
 }
 
+.brick-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  font-size: 30px;
+  font-weight: 800;
+  background: var(--card);
+  border-radius: 999px;
+  padding: 6px 18px;
+  box-shadow: 0 3px 0 var(--line);
+}
+
 .ltr {
   direction: ltr;
   unicode-bidi: isolate;

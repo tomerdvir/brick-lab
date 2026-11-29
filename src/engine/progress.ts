@@ -125,6 +125,34 @@ export function rememberKey(state: ProgressState, key: string): ProgressState {
   return { ...state, recentKeys: [...state.recentKeys, key].slice(-RECENT_LIMIT) }
 }
 
+/**
+ * Taps a baseplate cell with a colour (or EMPTY for the eraser). Placing on an empty cell costs
+ * one brick, removing refunds it, recolouring is free. Returns null when nothing can change.
+ */
+export function tapBaseplate(state: ProgressState, index: number, color: number): ProgressState | null {
+  const current = state.baseplate[index]
+  let bricks = state.bricks
+  let next: number
+  if (color === EMPTY || current === color) {
+    if (current === EMPTY) return null
+    next = EMPTY
+    bricks += 1
+  } else if (current === EMPTY) {
+    if (bricks <= 0) return null
+    next = color
+    bricks -= 1
+  } else {
+    next = color
+  }
+  const baseplate = state.baseplate.map((c, i) => (i === index ? next : c))
+  return { ...state, bricks, baseplate }
+}
+
+/** Clears levels, bricks and the baseplate but keeps the parent's settings. */
+export function resetProgress(state: ProgressState): ProgressState {
+  return { ...defaultProgress(), settings: state.settings }
+}
+
 export function setLevel(state: ProgressState, activityId: string, level: number, maxLevel: number): ProgressState {
   const clamped = Math.min(maxLevel, Math.max(1, level))
   return {
