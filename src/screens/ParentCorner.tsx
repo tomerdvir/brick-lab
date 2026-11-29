@@ -119,7 +119,10 @@ export default function ParentCorner({ progress, onProgress, onHome, onReview }:
           לשלוח את הטקסט להקראה עם ניקוד
         </label>
         <div className="parent-row">
-          <button className="big-btn parent-small" onClick={() => speak('תַּרְנְגוֹל', { force: true })}>
+          <button
+            className="big-btn parent-small"
+            onClick={() => speak('שָׁלוֹם, אֲנִי מַקְרִיאָה בְּעִבְרִית', { force: true })}
+          >
             🔊 בדיקה
           </button>
           <span className="parent-note">{speechNote}</span>
