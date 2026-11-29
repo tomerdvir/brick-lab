@@ -14,6 +14,8 @@ interface Props {
   onProgress: (next: ProgressState) => void
   onExit: () => void
   onFinish: (bricksEarned: number) => void
+  /** Dev preview: every question from one activity at a fixed level. */
+  preview?: { activity: AnyActivity; level: number }
 }
 
 interface Current {
@@ -22,15 +24,18 @@ interface Current {
   question: { key: string }
 }
 
-export default function SessionRunner({ mode, progress, onProgress, onExit, onFinish }: Props) {
+export default function SessionRunner({ mode, progress, onProgress, onExit, onFinish, preview }: Props) {
   const rng = useRef(createRng(randomSeed())).current
-  const [plan] = useState(() => buildSessionPlan(mode, ACTIVITIES, rng))
+  const [plan] = useState(() =>
+    preview ? new Array(SESSION_LENGTH).fill(preview.activity) : buildSessionPlan(mode, ACTIVITIES, rng),
+  )
   const progressRef = useRef(progress)
   progressRef.current = progress
 
   const questionFor = (index: number, state: ProgressState): Current => {
     const activity = plan[index]
-    const question = generateFresh(activity, getLevel(state, activity.id), rng, state.recentKeys)
+    const level = preview?.level ?? getLevel(state, activity.id)
+    const question = generateFresh(activity, level, rng, state.recentKeys)
     return { index, activity, question }
   }
 

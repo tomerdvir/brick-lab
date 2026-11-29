@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { findActivity } from './activities'
 import { loadProgress, saveProgress, type ProgressState } from './engine/progress'
 import type { SessionMode } from './engine/session'
 import { configureSpeech } from './engine/speech'
@@ -11,9 +12,19 @@ type Screen =
   | { name: 'session'; mode: SessionMode; run: number }
   | { name: 'summary'; mode: SessionMode; earned: number }
 
+function devPreview() {
+  if (!import.meta.env.DEV) return undefined
+  const params = new URLSearchParams(location.search)
+  const activity = findActivity(params.get('activity') ?? '')
+  return activity && { activity, level: Number(params.get('level') ?? 1) }
+}
+
 export default function App() {
   const [progress, setProgress] = useState<ProgressState>(() => loadProgress())
-  const [screen, setScreen] = useState<Screen>({ name: 'home' })
+  const [preview] = useState(devPreview)
+  const [screen, setScreen] = useState<Screen>(() =>
+    preview ? { name: 'session', mode: preview.activity.area, run: 0 } : { name: 'home' },
+  )
 
   const updateProgress = useCallback((next: ProgressState) => {
     setProgress(next)
@@ -37,6 +48,7 @@ export default function App() {
           onProgress={updateProgress}
           onExit={goHome}
           onFinish={(earned) => setScreen({ name: 'summary', mode: screen.mode, earned })}
+          preview={preview}
         />
       )
     case 'summary':
