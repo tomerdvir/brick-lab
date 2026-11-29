@@ -1,0 +1,32 @@
+.session {
+  gap: 8px;
+  padding-top: 10px;
+}
+
+.session-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+
+.session-progress {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.session-progress span {
+  flex: 1;
+  max-width: 36px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--line);
+  transition: background 300ms ease;
+}
+
+.session-progress span.filled {
+  background: var(--good);
+}

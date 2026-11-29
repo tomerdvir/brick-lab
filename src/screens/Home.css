@@ -2,6 +2,29 @@
   justify-content: center;
 }
 
+.home-bar {
+  width: min(100%, 520px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brick-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 30px;
+  font-weight: 800;
+  background: var(--card);
+  border-radius: 999px;
+  padding: 6px 18px;
+  box-shadow: 0 3px 0 var(--line);
+}
+
+.area-btn:disabled {
+  opacity: 0.35;
+}
+
 .mix-btn {
   width: min(100%, 520px);
   min-height: 110px;

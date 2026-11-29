@@ -1,16 +1,26 @@
+import { ACTIVITIES } from '../activities'
 import { AREAS, type Area } from '../engine/areas'
 import { speak } from '../engine/speech'
+import BrickIcon from '../ui/BrickIcon'
 import './Home.css'
 
 const TEST_WORDS = ['דָּג', 'כֶּלֶב', 'תַּרְנְגוֹל']
 
 interface Props {
+  bricks: number
   onStart: (mode: Area | 'mix') => void
 }
 
-export default function Home({ onStart }: Props) {
+export default function Home({ bricks, onStart }: Props) {
   return (
     <div className="screen home">
+      <div className="home-bar">
+        <div className="brick-count">
+          <BrickIcon size={36} />
+          <span className="ltr">{bricks}</span>
+        </div>
+      </div>
+
       <button className="mix-btn" onClick={() => onStart('mix')} aria-label="mix">
         <span className="mix-dots">
           {AREAS.map((a) => (
@@ -26,6 +36,7 @@ export default function Home({ onStart }: Props) {
             key={a.id}
             className="area-btn"
             style={{ background: a.color }}
+            disabled={!ACTIVITIES.some((act) => act.area === a.id)}
             onClick={() => onStart(a.id)}
           >
             <span className="area-emoji">{a.emoji}</span>
@@ -43,10 +54,10 @@ export default function Home({ onStart }: Props) {
           ))}
         </div>
         <div className="test-buttons">
-          <button className="big-btn" onClick={() => speak(TEST_WORDS[2], { keepNikud: true })}>
+          <button className="big-btn" onClick={() => speak(TEST_WORDS[2], { keepNikud: true, force: true })}>
             🔊 ניקוד
           </button>
-          <button className="big-btn" onClick={() => speak(TEST_WORDS[2])}>
+          <button className="big-btn" onClick={() => speak(TEST_WORDS[2], { keepNikud: false, force: true })}>
             🔊 בלי ניקוד
           </button>
         </div>

@@ -1,0 +1,142 @@
+/* Shared activity layout: prompt on top, input below; side by side in short landscape screens. */
+.activity {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 16px;
+}
+
+.prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 100%;
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .activity {
+    flex-direction: row;
+  }
+}
+
+.choice-grid {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 560px);
+}
+
+.choice {
+  min-height: 96px;
+  min-width: var(--tap);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 4px 0 var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  font-size: 32px;
+  transition: opacity 200ms ease;
+}
+
+.choice:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.choice.dimmed {
+  opacity: 0.35;
+}
+
+.answer-box {
+  min-width: 1.6em;
+  height: 1.4em;
+  padding: 0 0.15em;
+  border-radius: 14px;
+  background: var(--card);
+  border: 3px solid var(--math);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: inherit;
+  font-weight: 800;
+  color: var(--math);
+}
+
+.answer-box.empty {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.number-pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(var(--tap), 84px));
+  gap: 10px;
+  flex: none;
+}
+
+.pad-key {
+  height: clamp(56px, 8.5dvh, 84px);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 4px 0 var(--line);
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.pad-key:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.pad-key:disabled {
+  opacity: 0.4;
+}
+
+.pad-ok {
+  background: var(--good);
+  color: #fff;
+  box-shadow: 0 4px 0 #1f6b3a;
+}
+
+.pad-back {
+  font-size: 26px;
+}
+
+.equation {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: clamp(44px, 10vw, 80px);
+  font-weight: 800;
+}
+
+.feedback-layer {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: calc(env(safe-area-inset-top) + 90px);
+  z-index: 10;
+}
+
+.feedback-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border-radius: 999px;
+  padding: 10px 24px;
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--good);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  animation: pop 350ms ease-out;
+}

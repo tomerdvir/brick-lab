@@ -1,0 +1,34 @@
+.summary {
+  justify-content: center;
+}
+
+.summary-bricks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 420px;
+}
+
+.summary-bricks span {
+  animation: pop 400ms ease-out both;
+}
+
+.summary-total {
+  font-size: 64px;
+  font-weight: 800;
+  color: var(--good);
+}
+
+.summary-actions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.summary-actions .big-btn {
+  min-width: 96px;
+  min-height: 80px;
+  font-size: 36px;
+}
