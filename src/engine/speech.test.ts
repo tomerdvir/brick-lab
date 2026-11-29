@@ -17,4 +17,9 @@ describe('forSpeech', () => {
   it('still strips nikud by default', () => {
     expect(forSpeech('נָכוֹן אוֹ לֹא נָכוֹן?')).toBe('נכון או לא נכון')
   })
+
+  it('keeps Hebrew letters intact', () => {
+    expect(forSpeech('כמה יש בסך הכל?')).toMatch(/כמה/)
+    expect(forSpeech('כמה יש בסך הכל?').length).toBeGreaterThan(5)
+  })
 })

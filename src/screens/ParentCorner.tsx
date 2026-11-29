@@ -1,7 +1,8 @@
+import { useEffect, useState } from 'react'
 import { ACTIVITIES } from '../activities'
 import { AREAS } from '../engine/areas'
 import { getLevel, resetProgress, setLevel, type ProgressState } from '../engine/progress'
-import { hasHebrewVoice, isSpeechAvailable, speak } from '../engine/speech'
+import { hasHebrewVoice, isSpeechAvailable, pickHebrewVoice, speak, warmSpeech } from '../engine/speech'
 import './ParentCorner.css'
 
 const NAMES: Record<string, string> = {
@@ -33,11 +34,25 @@ export default function ParentCorner({ progress, onProgress, onHome, onReview }:
   const updateSettings = (patch: Partial<ProgressState['settings']>) =>
     onProgress({ ...progress, settings: { ...settings, ...patch } })
 
+  const [hebrewVoice, setHebrewVoice] = useState(() => pickHebrewVoice()?.name ?? null)
+  useEffect(() => {
+    warmSpeech()
+    const refresh = () => setHebrewVoice(pickHebrewVoice()?.name ?? null)
+    refresh()
+    window.speechSynthesis?.addEventListener?.('voiceschanged', refresh)
+    const id = window.setInterval(refresh, 500)
+    window.setTimeout(() => clearInterval(id), 4000)
+    return () => {
+      window.speechSynthesis?.removeEventListener?.('voiceschanged', refresh)
+      clearInterval(id)
+    }
+  }, [])
+
   const speechNote = !isSpeechAvailable()
     ? 'הדפדפן הזה לא תומך בהקראה.'
-    : hasHebrewVoice()
-      ? 'נמצא קול בעברית.'
-      : 'לא נמצא קול בעברית. אפשר להוסיף אחד בהגדרות המכשיר: נגישות, תוכן מוקרא, קולות.'
+    : hebrewVoice || hasHebrewVoice()
+      ? `נמצא קול בעברית${hebrewVoice ? `: ${hebrewVoice}` : ''}.`
+      : 'לא נמצא קול עברית במכשיר — בלי זה Safari שותק על עברית. הגדרות ← נגישות ← תוכן מוקרא ← קולות ← עברית (Carmit). גם ודאו שמתג ההשתקה בצד המכשיר כבוי.'
 
   return (
     <div className="screen scroll parent">
