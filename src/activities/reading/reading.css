@@ -1,0 +1,96 @@
+.read-word {
+  font-size: clamp(64px, 17vw, 110px);
+  line-height: 1.4;
+  background: var(--card);
+  border-radius: 24px;
+  padding: 0 28px;
+}
+
+.read-sentence {
+  font-size: clamp(40px, 9vw, 64px);
+  line-height: 1.6;
+  text-align: center;
+  background: var(--card);
+  border-radius: 24px;
+  padding: 8px 24px;
+  max-width: 900px;
+}
+
+.big-emoji {
+  font-size: clamp(80px, 22vw, 130px);
+  line-height: 1.1;
+}
+
+.emoji-choice {
+  font-size: clamp(56px, 14vw, 84px);
+  line-height: 1.2;
+}
+
+.word-choices .choice {
+  min-height: 80px;
+  font-size: clamp(44px, 11vw, 64px);
+}
+
+.tf-choices .choice {
+  font-size: 64px;
+  min-height: 110px;
+}
+
+.build-picture {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.slots {
+  display: flex;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.slot {
+  width: clamp(40px, 11vw, 80px);
+  height: clamp(60px, 16vw, 100px);
+  border: 3px dashed var(--muted);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(32px, 8.5vw, 60px);
+}
+
+.slot.filled {
+  border: 3px solid var(--reading);
+  background: var(--card);
+  animation: pop 250ms ease-out;
+}
+
+.tile-pool {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  width: min(100%, 560px);
+}
+
+.tile {
+  width: clamp(64px, 16vw, 90px);
+  height: clamp(76px, 19vw, 104px);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 4px 0 var(--line);
+  font-size: clamp(40px, 10vw, 60px);
+}
+
+.tile:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.tile:disabled {
+  visibility: hidden;
+}
+
+.built-word {
+  animation: pop 300ms ease-out;
+}

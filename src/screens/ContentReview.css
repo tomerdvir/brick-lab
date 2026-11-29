@@ -1,0 +1,67 @@
+.review {
+  align-items: stretch;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.review-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+}
+
+.review-bar p {
+  margin: 0;
+}
+
+.review-section {
+  width: min(100%, 900px);
+  margin: 0 auto;
+}
+
+.review-section h2 {
+  font-size: 22px;
+  margin: 12px 0 8px;
+}
+
+.review-words {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+
+.review-word,
+.review-sentence {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border-radius: 14px;
+  padding: 6px 12px;
+  margin-bottom: 6px;
+}
+
+.unreviewed {
+  background: #fff2a8;
+}
+
+.review-emoji,
+.review-truth {
+  font-size: 34px;
+}
+
+.review-he {
+  font-size: 34px;
+}
+
+.review-tiles {
+  font-size: 20px;
+  color: var(--muted);
+}
+
+.review-en {
+  font-size: 15px;
+  color: var(--muted);
+  margin-inline-start: auto;
+}

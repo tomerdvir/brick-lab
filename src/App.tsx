@@ -3,6 +3,7 @@ import { findActivity } from './activities'
 import { loadProgress, saveProgress, type ProgressState } from './engine/progress'
 import type { SessionMode } from './engine/session'
 import { configureSpeech } from './engine/speech'
+import ContentReview from './screens/ContentReview'
 import Home from './screens/Home'
 import SessionRunner from './screens/SessionRunner'
 import Summary from './screens/Summary'
@@ -11,6 +12,7 @@ type Screen =
   | { name: 'home' }
   | { name: 'session'; mode: SessionMode; run: number }
   | { name: 'summary'; mode: SessionMode; earned: number }
+  | { name: 'review' }
 
 function devPreview() {
   if (!import.meta.env.DEV) return undefined
@@ -22,9 +24,11 @@ function devPreview() {
 export default function App() {
   const [progress, setProgress] = useState<ProgressState>(() => loadProgress())
   const [preview] = useState(devPreview)
-  const [screen, setScreen] = useState<Screen>(() =>
-    preview ? { name: 'session', mode: preview.activity.area, run: 0 } : { name: 'home' },
-  )
+  const [screen, setScreen] = useState<Screen>(() => {
+    if (preview) return { name: 'session', mode: preview.activity.area, run: 0 }
+    if (location.hash === '#review') return { name: 'review' }
+    return { name: 'home' }
+  })
 
   const updateProgress = useCallback((next: ProgressState) => {
     setProgress(next)
@@ -53,6 +57,15 @@ export default function App() {
       )
     case 'summary':
       return <Summary bricksEarned={screen.earned} onHome={goHome} onAgain={() => start(screen.mode)} />
+    case 'review':
+      return (
+        <ContentReview
+          onBack={() => {
+            history.replaceState(null, '', location.pathname + location.search)
+            goHome()
+          }}
+        />
+      )
     default:
       return <Home bricks={progress.bricks} onStart={start} />
   }
