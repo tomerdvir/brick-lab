@@ -1,4 +1,22 @@
-/* Shared activity layout: prompt on top, input below; side by side in short landscape screens. */
+.fit-stage {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+}
+
+.fit-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  transform-origin: 0 0;
+}
+
+/* Shared activity layout: prompt on top, input below. */
 .activity {
   flex: 1;
   min-height: 0;
@@ -17,12 +35,6 @@
   justify-content: center;
   gap: 12px;
   max-width: 100%;
-}
-
-@media (orientation: landscape) and (max-height: 600px) {
-  .activity {
-    flex-direction: row;
-  }
 }
 
 .choice-grid {

@@ -198,7 +198,51 @@ button {
   }
 }
 
+/* Phones are portrait-only: sideways there is too little height for readable questions. iPads use both. */
+.rotate-hint {
+  display: none;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .rotate-hint {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    font-size: 96px;
+  }
+
+  #root {
+    visibility: hidden;
+  }
+}
+
+.rotate-phone {
+  display: inline-block;
+  animation: rotate-to-portrait 2.4s ease-in-out infinite;
+}
+
+.rotate-arrow {
+  color: var(--muted);
+}
+
+@keyframes rotate-to-portrait {
+  0%,
+  25% {
+    transform: rotate(-90deg);
+  }
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .rotate-phone,
   .shake,
   .reveal {
     animation: none;

@@ -1,10 +1,11 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { ACTIVITIES } from '../activities'
 import { getLevel, recordResult, rememberKey, type ProgressState } from '../engine/progress'
-import { createRng, randomSeed } from '../engine/rng'
+import { createRng, randomSeed, type Rng } from '../engine/rng'
 import { buildSessionPlan, generateFresh, SESSION_LENGTH, type SessionMode } from '../engine/session'
 import type { AnyActivity } from '../engine/types'
 import Feedback from '../ui/Feedback'
+import FitStage from '../ui/FitStage'
 import SpeakerButton from '../ui/SpeakerButton'
 import './SessionRunner.css'
 
@@ -24,24 +25,33 @@ interface Current {
   question: { key: string }
 }
 
+interface Session {
+  rng: Rng
+  plan: AnyActivity[]
+  fixedLevel?: number
+}
+
+function questionFor(session: Session, index: number, state: ProgressState): Current {
+  const activity = session.plan[index]
+  const level = session.fixedLevel ?? getLevel(state, activity.id)
+  return { index, activity, question: generateFresh(activity, level, session.rng, state.recentKeys) }
+}
+
 export default function SessionRunner({ mode, progress, onProgress, onExit, onFinish, preview }: Props) {
-  const rng = useRef(createRng(randomSeed())).current
-  const [plan] = useState(() =>
-    preview ? new Array(SESSION_LENGTH).fill(preview.activity) : buildSessionPlan(mode, ACTIVITIES, rng),
-  )
-  const progressRef = useRef(progress)
-  progressRef.current = progress
-
-  const questionFor = (index: number, state: ProgressState): Current => {
-    const activity = plan[index]
-    const level = preview?.level ?? getLevel(state, activity.id)
-    const question = generateFresh(activity, level, rng, state.recentKeys)
-    return { index, activity, question }
-  }
-
-  const [current, setCurrent] = useState<Current>(() => questionFor(0, progress))
+  const [session] = useState<Session>(() => {
+    const rng = createRng(randomSeed())
+    const plan = preview ? new Array(SESSION_LENGTH).fill(preview.activity) : buildSessionPlan(mode, ACTIVITIES, rng)
+    return { rng, plan, fixedLevel: preview?.level }
+  })
+  const [current, setCurrent] = useState<Current>(() => questionFor(session, 0, progress))
   const [feedback, setFeedback] = useState<number | null>(null)
-  const earnedRef = useRef(0)
+  const [earned, setEarned] = useState(0)
+
+  // Handlers fire between renders, so they read the latest progress from here.
+  const progressRef = useRef(progress)
+  useLayoutEffect(() => {
+    progressRef.current = progress
+  }, [progress])
 
   const handleResult = useCallback(
     (firstTry: boolean) => {
@@ -51,7 +61,7 @@ export default function SessionRunner({ mode, progress, onProgress, onExit, onFi
       const next = rememberKey(result.state, question.key)
       progressRef.current = next
       onProgress(next)
-      earnedRef.current += result.bricksEarned
+      setEarned((e) => e + result.bricksEarned)
       setFeedback(result.bricksEarned)
     },
     [current, feedback, onProgress],
@@ -61,14 +71,9 @@ export default function SessionRunner({ mode, progress, onProgress, onExit, onFi
     if (feedback === null) return
     setFeedback(null)
     const nextIndex = current.index + 1
-    if (nextIndex >= SESSION_LENGTH) {
-      onFinish(earnedRef.current)
-      return
-    }
-    setCurrent(questionFor(nextIndex, progressRef.current))
-    // questionFor only reads refs and the fixed plan.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [current, feedback, onFinish])
+    if (nextIndex >= SESSION_LENGTH) onFinish(earned)
+    else setCurrent(questionFor(session, nextIndex, progressRef.current))
+  }, [current, earned, feedback, onFinish, session])
 
   const { activity, question, index } = current
   const Component = activity.Component
@@ -86,7 +91,9 @@ export default function SessionRunner({ mode, progress, onProgress, onExit, onFi
         </div>
         <SpeakerButton text={activity.instructionHe} />
       </header>
-      <Component key={`${index}:${question.key}`} question={question} onResult={handleResult} />
+      <FitStage>
+        <Component key={`${index}:${question.key}`} question={question} onResult={handleResult} />
+      </FitStage>
       {feedback !== null && <Feedback bricks={feedback} onDone={advance} />}
     </div>
   )
