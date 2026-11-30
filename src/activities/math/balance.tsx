@@ -1,3 +1,4 @@
+import { hebrewNumber, opHe } from '../../engine/hebrew-numbers'
 import type { Rng } from '../../engine/rng'
 import type { Activity, QuestionProps } from '../../engine/types'
 import NumberPad, { AnswerBox, useNumberAnswer } from '../../ui/NumberPad'
@@ -17,6 +18,10 @@ export interface BalanceQ {
 }
 
 const apply = (x: number, op: Op, y: number) => (op === '+' ? x + y : x - y)
+
+export function narrate(q: BalanceQ): string {
+  return `${hebrewNumber(q.a)} ${opHe(q.op)} ${hebrewNumber(q.b)} שווה כמה ${opHe(q.rightOp)} ${hebrewNumber(q.d)}`
+}
 
 export function leftValue(q: BalanceQ): number {
   return apply(q.a, q.op, q.b)
@@ -92,6 +97,7 @@ const activity: Activity<BalanceQ> = {
   area: 'math',
   maxLevel: 3,
   instructionHe: 'איזה מספר יאזן את המאזניים?',
+  narrate,
   generate,
   Component: Balance,
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { hebrewNumber, opHe } from '../../engine/hebrew-numbers'
 import type { Rng } from '../../engine/rng'
 import type { Activity, QuestionProps } from '../../engine/types'
 import ChoiceGrid from '../../ui/ChoiceGrid'
@@ -29,6 +30,14 @@ export function valueOf(side: Side): number {
 
 export function relationOf(x: number, y: number): Rel {
   return x < y ? '<' : x > y ? '>' : '='
+}
+
+export function narrate(q: CompareQ): string {
+  const say = (side: Side) =>
+    side.op === undefined || side.b === undefined
+      ? hebrewNumber(side.a)
+      : `${hebrewNumber(side.a)} ${opHe(side.op)} ${hebrewNumber(side.b)}`
+  return `איזה צד גדול יותר, ${say(q.left)} או ${say(q.right)}`
 }
 
 function sideText(side: Side): string {
@@ -118,6 +127,7 @@ const activity: Activity<CompareQ> = {
   area: 'math',
   maxLevel: 3,
   instructionHe: 'איזה צד גדול יותר?',
+  narrate,
   generate,
   Component: Compare,
 }

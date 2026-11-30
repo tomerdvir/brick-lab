@@ -1,3 +1,4 @@
+import { hebrewNumber } from '../../engine/hebrew-numbers'
 import type { Rng } from '../../engine/rng'
 import type { Activity, QuestionProps } from '../../engine/types'
 import NumberPad, { AnswerBox, useNumberAnswer } from '../../ui/NumberPad'
@@ -13,6 +14,13 @@ export interface GroupsQ {
 }
 
 export const ITEMS = ['🍎', '🍓', '⭐', '🐞', '🔵', '🍪', '🌸', '🐟'] as const
+
+/** Describes the picture without saying the total. */
+export function narrate(q: GroupsQ): string {
+  return q.layout === 'array'
+    ? `${hebrewNumber(q.groups)} כפול ${hebrewNumber(q.size)}. כמה יש בסך הכל`
+    : `${hebrewNumber(q.groups)} קבוצות. כמה יש בסך הכל`
+}
 
 export function generate(level: number, rng: Rng): GroupsQ {
   let groups: number
@@ -71,6 +79,7 @@ const activity: Activity<GroupsQ> = {
   area: 'math',
   maxLevel: 4,
   instructionHe: 'כמה יש בסך הכל?',
+  narrate,
   generate,
   Component: Groups,
 }

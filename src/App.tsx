@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { findActivity } from './activities'
 import { loadProgress, saveProgress, type ProgressState } from './engine/progress'
 import type { SessionMode } from './engine/session'
-import { configureSpeech } from './engine/speech'
+import { configureSpeech, unlockSpeech } from './engine/speech'
 import Baseplate from './screens/Baseplate'
 import ContentReview from './screens/ContentReview'
 import Home from './screens/Home'
@@ -44,7 +44,10 @@ export default function App() {
   }, [progress.settings])
 
   const goHome = useCallback(() => setScreen({ name: 'home' }), [])
-  const start = (mode: SessionMode) => setScreen({ name: 'session', mode, run: Date.now() })
+  const start = (mode: SessionMode) => {
+    unlockSpeech()
+    setScreen({ name: 'session', mode, run: Date.now() })
+  }
   const build = () => setScreen({ name: 'baseplate' })
 
   switch (screen.name) {

@@ -4,6 +4,7 @@ const TTS_NOISE = /[?!]+/g
 
 let config = { enabled: true, keepNikud: false }
 let unlocked = false
+let ticket = 0
 let resumeKick: ReturnType<typeof setInterval> | null = null
 
 export function stripNikud(text: string): string {
@@ -104,6 +105,15 @@ type SpeakHandlers = {
   onError?: (error: string) => void
 }
 
+/** Drop anything still queued. Also invalidates a speak() that has not started yet. */
+export function stopSpeech(): void {
+  ticket++
+  stopResumeKick()
+  if (!isSpeechAvailable()) return
+  const synth = window.speechSynthesis
+  if (synth.speaking || synth.pending) synth.cancel()
+}
+
 /** Must be called from a tap handler the first time, or browsers stay silent. */
 export function speak(
   text: string,
@@ -114,6 +124,7 @@ export function speak(
   const spoken = forSpeech(text, options.keepNikud ?? config.keepNikud)
   if (!spoken) return
 
+  const mine = ++ticket
   const synth = window.speechSynthesis
   stopResumeKick()
   if (synth.paused) synth.resume()
@@ -147,6 +158,7 @@ export function speak(
   }
 
   const run = () => {
+    if (mine !== ticket) return
     synth.speak(utterance)
     synth.resume()
   }

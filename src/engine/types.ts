@@ -11,8 +11,10 @@ export interface Activity<Q extends { key: string }> {
   id: string
   area: Area
   maxLevel: number
-  /** Plain Hebrew, spoken by TTS when the speaker button is tapped. */
+  /** Short Hebrew instruction, also shown on screen. */
   instructionHe: string
+  /** What to read aloud for this question. Falls back to instructionHe. Must not reveal the answer. */
+  narrate?(question: Q): string
   /** Pure: no DOM, no Math.random. */
   generate(level: number, rng: Rng): Q
   Component: FC<QuestionProps<Q>>

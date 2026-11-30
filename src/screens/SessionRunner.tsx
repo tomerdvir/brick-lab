@@ -3,6 +3,7 @@ import { ACTIVITIES } from '../activities'
 import { getLevel, recordResult, rememberKey, type ProgressState } from '../engine/progress'
 import { createRng, randomSeed, type Rng } from '../engine/rng'
 import { buildSessionPlan, generateFresh, SESSION_LENGTH, type SessionMode } from '../engine/session'
+import { speak, stopSpeech } from '../engine/speech'
 import type { AnyActivity } from '../engine/types'
 import Feedback from '../ui/Feedback'
 import FitStage from '../ui/FitStage'
@@ -77,6 +78,14 @@ export default function SessionRunner({ mode, progress, onProgress, onExit, onFi
 
   const { activity, question, index } = current
   const Component = activity.Component
+  const spoken = activity.narrate?.(question) ?? activity.instructionHe
+
+  // Read the question as soon as it appears. This still runs inside the tap that
+  // opened the session, which is what Chrome and Safari require to make sound.
+  useLayoutEffect(() => {
+    speak(spoken)
+    return () => stopSpeech()
+  }, [question.key, spoken])
 
   return (
     <div className="screen session">
@@ -89,13 +98,9 @@ export default function SessionRunner({ mode, progress, onProgress, onExit, onFi
             <span key={i} className={i < index || (i === index && feedback !== null) ? 'filled' : ''} />
           ))}
         </div>
-        <SpeakerButton text={activity.instructionHe} />
+        <SpeakerButton text={spoken} />
       </header>
-      <SpeakerButton
-        text={activity.instructionHe}
-        className="session-instruction"
-        label={activity.instructionHe}
-      />
+      <SpeakerButton text={spoken} className="session-instruction" label={activity.instructionHe} />
       <FitStage>
         <Component key={`${index}:${question.key}`} question={question} onResult={handleResult} />
       </FitStage>
